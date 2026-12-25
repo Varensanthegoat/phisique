@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chimie Labo — Hydrodistillation &amp; CCM (TLC)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: light dark;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    .tab-active {
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      color: #ffffff;
+      box-shadow: 0 8px 20px -6px rgba(37, 99, 235, 0.45);
+    }
+    .glass-card {
+      backdrop-filter: blur(12px);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-blue-600 selection:text-white">
+  <!-- App Container -->
+  <div id="app" class="min-h-screen flex flex-col">
+    <!-- Top Header / Student Profile Bar -->
+    <header class="sticky top-0 z-30 border-b border-slate-200/80 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/90 glass-card">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+        <!-- Brand + Student Avatar Profile -->
+        <div class="flex items-center gap-3.5 min-w-0">
+          <P>made by Varensan</P>
+          <button
+            id="open-avatar-modal-btn"
+            type="button"
+            title="Change student avatar"
+            class="group relative shrink-0 w-14 h-14 rounded-2xl overflow-hidden border-2 border-blue-500 shadow-md shadow-blue-500/20 hover:scale-105 transition-transform focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+            <div id="header-avatar-slot" class="w-full h-full"></div>
+            <span class="absolute inset-x-0 bottom-0 bg-slate-950/75 text-[10px] font-semibold text-white text-center py-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+              Edit
+            </span>
+          </button>
+
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">
+                Chimie Labo — Hydrodistillation &amp; CCM
+              </h1>
+              <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300 border border-blue-200 dark:border-blue-800">
+                TLC / CCM
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 truncate">
+              <span id="student-name-label" class="font-medium text-slate-700 dark:text-slate-200">Hadi</span>
+              · <span id="progress-summary-label">0 / 8 mastered</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Language Switcher + Quick Reset -->
+        <div class="flex items-center gap-2">
+          <div class="inline-flex rounded-xl p-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700" role="group" aria-label="Language toggle">
+            <button id="lang-en-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition">EN</button>
+            <button id="lang-fr-btn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition">FR</button>
+          </div>
+          <button
+            id="reset-progress-btn"
+            type="button"
+            class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/60 dark:hover:text-rose-300 border border-slate-200 dark:border-slate-700 transition"
+          >
+            Reset
+          </button>
+        </div>
+      </div>
+          
+      <!-- Navigation Tabs -->
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 pb-3 flex items-center gap-2 overflow-x-auto">
+        <button id="tab-quiz-btn" type="button" class="tab-active shrink-0 px-4 py-2 rounded-xl text-sm font-semibold transition">
+          Quiz Hub
+        </button>
+        <button id="tab-notes-btn" type="button" class="shrink-0 px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          Schematics &amp; Notes
+        </button>
+        <button id="tab-avatar-btn" type="button" class="shrink-0 px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          Profile &amp; Avatar
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+      <!-- Status Toast / Message Box (replaces alert/confirm) -->
+      <div id="status-banner" class="hidden rounded-2xl px-4 py-3 text-sm font-medium border flex items-center justify-between gap-3">
+        <span id="status-banner-text"></span>
+        <button id="status-banner-close" type="button" class="text-xs font-bold opacity-70 hover:opacity-100">✕</button>
+      </div>
+
+      <!-- TAB 1: QUIZ HUB -->
+      <section id="panel-quiz" class="space-y-6">
+        <!-- Score & Filter Card -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-400" data-i18n="scoreLabel">Score</div>
+            <div class="mt-1 flex items-baseline gap-2">
+              <span id="quiz-score-value" class="text-3xl font-extrabold text-blue-600 dark:text-blue-400">0</span>
+              <span id="quiz-total-value" class="text-sm font-medium text-slate-500">/ 8</span>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm">
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-400" data-i18n="topicFilterLabel">Topic Filter</div>
+            <div class="mt-2 flex flex-wrap gap-1.5">
+              <button data-filter="all" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white dark:bg-blue-600">All</button>
+              <button data-filter="hydro" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Hydrodistillation</button>
+              <button data-filter="ccm" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">CCM / TLC</button>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-sm flex flex-col justify-between">
+            <div class="text-xs font-semibold uppercase tracking-wider text-slate-400" data-i18n="progressLabel">Completion</div>
+            <div class="mt-2">
+              <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-blue-600 to-cyan-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Questions Container -->
+        <div id="quiz-list" class="space-y-4"></div>
+      </section>
+
+      <!-- TAB 2: SCHEMATICS & NOTES -->
+      <section id="panel-notes" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Hydrodistillation Schematic -->
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-lg font-bold" data-i18n="hydroTitle">Hydrodistillation Apparatus</h2>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-cyan-100 text-cyan-700 dark:bg-cyan-950 dark:text-cyan-300">
+                Counter-Current Cooling
+              </span>
+            </div>
+
+            <!-- Clean SVG Schematic of Hydrodistillation & Condenser Water Flow -->
+            <svg viewBox="0 0 520 300" class="w-full h-auto rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-2" role="img" aria-label="Hydrodistillation apparatus schematic">
+              <!-- Heating mantle -->
+              <path d="M90 220 Q135 280 180 220 Z" fill="#f97316" opacity="0.22" stroke="#ea580c" stroke-width="2" />
+              <text x="135" y="274" text-anchor="middle" font-size="11" fill="#ea580c" font-weight="600">Chauffe-ballon / Mantle</text>
+
+              <!-- Round-bottom flask -->
+              <circle cx="135" cy="205" r="42" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5" />
+              <path d="M97 215 Q135 245 173 215 A42 42 0 0 1 97 215 Z" fill="#38bdf8" opacity="0.45" />
+              <rect x="125" y="105" width="20" height="60" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5" />
+
+              <!-- Condenser jacket (tilted) -->
+              <g transform="translate(145, 115) rotate(-38)">
+                <rect x="0" y="-18" width="240" height="36" rx="8" fill="#bae6fd" opacity="0.45" stroke="#0369a1" stroke-width="2.5" />
+                <line x1="0" y1="0" x2="240" y2="0" stroke="#0284c7" stroke-width="6" />
+                <!-- Water IN (bottom of jacket) -->
+                <line x1="35" y1="18" x2="35" y2="54" stroke="#2563eb" stroke-width="3" />
+                <polygon points="35,22 30,32 40,32" fill="#2563eb" />
+                <text x="35" y="68" text-anchor="middle" font-size="11" fill="#2563eb" font-weight="700">Eau IN (froid)</text>
+                <!-- Water OUT (top of jacket) -->
+                <line x1="205" y1="-18" x2="205" y2="-52" stroke="#06b6d4" stroke-width="3" />
+                <polygon points="205,-48 200,-38 210,-38" fill="#06b6d4" />
+                <text x="205" y="-58" text-anchor="middle" font-size="11" fill="#0891b2" font-weight="700">Eau OUT</text>
+              </g>
+
+              <!-- Receiving flask -->
+              <path d="M375 215 L435 215 L422 175 L388 175 Z" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.5" />
+              <line x1="405" y1="145" x2="405" y2="175" stroke="#0284c7" stroke-width="2.5" />
+              <text x="405" y="238" text-anchor="middle" font-size="11" fill="#334155" font-weight="600">Distillat (Eau + HE)</text>
+            </svg>
+
+            <ul class="space-y-2 text-sm text-slate-600 dark:text-slate-300">
+              <li><strong class="text-slate-900 dark:text-white">Counter-current water flow:</strong> Cold water enters at the <em>bottom</em> of the condenser jacket and exits at the <em>top</em> to maximize heat exchange and prevent vapor pressure buildup.</li>
+              <li><strong class="text-slate-900 dark:text-white">Decantation:</strong> Essential oils (HE) separate from the aqueous phase (hydrolat) by density difference.</li>
+            </ul>
+          </div>
+
+          <!-- CCM / TLC & Rf Calculator -->
+          <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-sm space-y-5">
+            <div class="flex items-center justify-between">
+              <h2 class="text-lg font-bold" data-i18n="rfTitle">CCM (TLC) &amp; R_f Calculator</h2>
+              <span class="text-xs font-mono px-2.5 py-1 rounded-full bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300">
+                Rf = d / D
+              </span>
+            </div>
+
+            <p class="text-sm text-slate-600 dark:text-slate-300">
+              Measure the migration distance of the solute spot (<strong>d</strong>) and the solvent front (<strong>D</strong>) from the baseline. Always <span class="font-semibold">0 &lt; R_f &lt; 1</span>.
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <label class="block space-y-1.5">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Solute distance d (cm)</span>
+                <input id="rf-d-input" type="number" step="0.1" min="0" value="3.6" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </label>
+              <label class="block space-y-1.5">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Solvent front D (cm)</span>
+                <input id="rf-bigd-input" type="number" step="0.1" min="0.1" value="6.0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              </label>
+            </div>
+
+            <div class="rounded-2xl bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 p-4 flex items-center justify-between">
+              <div>
+                <div class="text-xs font-semibold text-blue-700 dark:text-blue-300 uppercase">Calculated R_f</div>
+                <div id="rf-result-value" class="text-3xl font-extrabold text-blue-900 dark:text-blue-100">0.60</div>
+              </div>
+              <div id="rf-polarity-note" class="text-xs text-blue-800 dark:text-blue-200 max-w-[14rem] text-right">
+                Moderate retention on polar silica gel.
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-4 text-xs sm:text-sm text-slate-600 dark:text-slate-300 space-y-1.5">
+              <div class="font-semibold text-slate-900 dark:text-white">Key Exam Reminders</div>
+              <p>• Baseline must sit <em>above</em> the eluent level so spots do not dissolve directly into the bath.</p>
+              <p>• More polar compounds interact more strongly with polar silica gel → lower R_f.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: PROFILE & AVATAR -->
+      <section id="panel-avatar" class="hidden space-y-6">
+        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-sm grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+          <div class="flex flex-col items-center gap-3">
+            <div class="w-40 h-40 rounded-3xl overflow-hidden border-4 border-blue-500 shadow-lg shadow-blue-500/20 bg-slate-100 dark:bg-slate-800">
+              <div id="profile-preview-slot" class="w-full h-full"></div>
+            </div>
+            <span id="active-avatar-caption" class="text-xs font-semibold text-slate-500 dark:text-slate-400">
+              Hadi Peace Avatar (Default)
+            </span>
+          </div>
+
+          <div class="md:col-span-2 space-y-4">
+            <div>
+              <h2 class="text-lg font-bold">Student Profile &amp; Avatar Picker</h2>
+              <p class="text-sm text-slate-500 dark:text-slate-400">
+                Your selected avatar and student name are saved automatically in <code>localStorage</code>.
+              </p>
+            </div>
+
+            <label class="block space-y-1.5 max-w-sm">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Student Name</span>
+              <input id="student-name-input" type="text" maxlength="32" value="Hadi" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500" />
+            </label>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="avatar-picker-grid"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Avatar Quick-Select Modal -->
+  <div id="avatar-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold">Choose Profile Avatar</h3>
+        <button id="close-avatar-modal-btn" type="button" class="px-2.5 py-1 rounded-lg text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+      </div>
+      <div id="modal-avatar-grid" class="grid grid-cols-2 gap-3"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. AVATAR DEFINITIONS (Uploaded Anime Character + Lab Variants)
+    // =========================================================================
+    function createAnimeCharacterSvg(bgGradientStart, bgGradientEnd, accentRing = '#2563eb') {
+      return `
+        <svg viewBox="0 0 200 200" class="w-full h-full block" role="img" aria-label="Anime character avatar with messy brown hair, blue eyes, blue hoodie, patterned scarf, and peace sign">
+          <defs>
+            <linearGradient id="bgGrad_${accentRing.replace('#','')}" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${bgGradientStart}" />
+              <stop offset="100%" stop-color="${bgGradientEnd}" />
+            </linearGradient>
+          </defs>
+          <rect width="200" height="200" fill="url(#bgGrad_${accentRing.replace('#','')})" />
+
+          <!-- Hoodie shoulders & hood -->
+          <path d="M18 200 Q34 142 84 134 L116 134 Q166 142 182 200 Z" fill="#1d4ed8" stroke="#0f172a" stroke-width="4" />
+          <path d="M46 142 Q100 105 154 142 L166 192 L34 192 Z" fill="#2563eb" stroke="#0f172a" stroke-width="3.5" />
+
+          <!-- Patterned black-and-white scarf with tassels -->
+          <path d="M52 132 L100 184 L148 132 L134 122 L100 156 L66 122 Z" fill="#f8fafc" stroke="#0f172a" stroke-width="3" />
+          <path d="M74 135 L100 162 L126 135" fill="none" stroke="#0f172a" stroke-width="3" stroke-dasharray="6 4" />
+          <path d="M128 144 L152 198 L124 198 L114 162 Z" fill="#f8fafc" stroke="#0f172a" stroke-width="3" />
+          <path d="M126 168 L138 160 L146 176 L134 184 Z" fill="none" stroke="#0f172a" stroke-width="2.5" />
+          <!-- Scarf tassels -->
+          <g stroke="#0f172a" stroke-width="2.5">
+            <line x1="126" y1="198" x2="124" y2="208" />
+            <line x1="135" y1="198" x2="135" y2="209" />
+            <line x1="146" y1="198" x2="149" y2="208" />
+            <line x1="78" y1="164" x2="72" y2="176" />
+            <line x1="90" y1="176" x2="86" y2="188" />
+          </g>
+
+          <!-- Hoodie drawstrings -->
+          <line x1="84" y1="142" x2="82" y2="176" stroke="#1e3a8a" stroke-width="4" stroke-linecap="round" />
+          <line x1="116" y1="142" x2="118" y2="176" stroke="#1e3a8a" stroke-width="4" stroke-linecap="round" />
+
+          <!-- Neck & face -->
+          <rect x="86" y="106" width="28" height="28" rx="10" fill="#fdba74" stroke="#0f172a" stroke-width="3" />
+          <path d="M62 72 Q62 124 100 132 Q138 124 138 72 Q138 38 100 38 Q62 38 62 72 Z" fill="#fed7aa" stroke="#0f172a" stroke-width="3.5" />
+
+          <!-- Anime blue eyes -->
+          <ellipse cx="81" cy="88" rx="9" ry="11" fill="#0f172a" />
+          <ellipse cx="81" cy="89" rx="7" ry="9" fill="#0284c7" />
+          <circle cx="78" cy="85" r="3" fill="#ffffff" />
+          <ellipse cx="119" cy="88" rx="9" ry="11" fill="#0f172a" />
+          <ellipse cx="119" cy="89" rx="7" ry="9" fill="#0284c7" />
+          <circle cx="116" cy="85" r="3" fill="#ffffff" />
+
+          <!-- Eyebrows & smile -->
+          <path d="M69 74 Q81 68 91 74" fill="none" stroke="#451a03" stroke-width="3.5" stroke-linecap="round" />
+          <path d="M109 74 Q119 68 131 74" fill="none" stroke="#451a03" stroke-width="3.5" stroke-linecap="round" />
+          <path d="M88 111 Q100 123 113 111 Z" fill="#fb7185" stroke="#0f172a" stroke-width="2.5" />
+
+          <!-- Messy brown hair -->
+          <path d="M54 88 L46 66 L62 56 L58 34 L82 40 L94 14 L110 38 L136 22 L134 50 L156 54 L144 82 L134 62 L116 74 L104 54 L88 76 L72 60 Z" fill="#7c2d12" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round" />
+
+          <!-- Peace sign hand (left side) -->
+          <g transform="translate(20, 108)">
+            <rect x="14" y="34" width="32" height="34" rx="12" fill="#fed7aa" stroke="#0f172a" stroke-width="3" />
+            <rect x="16" y="0" width="11" height="40" rx="5.5" transform="rotate(-14 21 20)" fill="#fed7aa" stroke="#0f172a" stroke-width="3" />
+            <rect x="30" y="2" width="11" height="38" rx="5.5" transform="rotate(14 35 20)" fill="#fed7aa" stroke="#0f172a" stroke-width="3" />
+          </g>
+        </svg>
+      `;
+    }
+
+    const AVATARS = [
+      { id: 'hadi-peace', labelEn: 'Hadi Peace (Default)', labelFr: 'Hadi Paix (Défaut)', svg: createAnimeCharacterSvg('#eff6ff', '#dbeafe', '#2563eb') },
+      { id: 'hadi-lab', labelEn: 'Hadi Lab Cyan', labelFr: 'Hadi Labo Cyan', svg: createAnimeCharacterSvg('#ecfeff', '#cffafe', '#0891b2') },
+      { id: 'hadi-amber', labelEn: 'Hadi Warm Study', labelFr: 'Hadi Étude Ambre', svg: createAnimeCharacterSvg('#fffbeb', '#fef3c7', '#d97706') },
+      { id: 'hadi-night', labelEn: 'Hadi Night Revision', labelFr: 'Hadi Révision Nuit', svg: createAnimeCharacterSvg('#0f172a', '#1e293b', '#38bdf8') }
+    ];
+
+    // =========================================================================
+    // 2. BILINGUAL QUIZ DATA (Hydrodistillation & CCM)
+    // =========================================================================
+    const QUESTIONS = [
+      {
+        id: 'q1',
+        topic: 'hydro',
+        en: {
+          q: 'In hydrodistillation, where should cooling water enter the condenser?',
+          options: ['At the top (co-current)', 'At the bottom (counter-current)', 'Through the flask neck', 'Water flow direction does not matter'],
+          answer: 1,
+          note: 'Counter-current cooling (bottom IN, top OUT) keeps the jacket full and maximizes condensation efficiency.'
+        },
+        fr: {
+          q: 'En hydrodistillation, par où doit entrer l’eau de refroidissement dans le réfrigérant ?',
+          options: ['Par le haut (co-courant)', 'Par le bas (contre-courant)', 'Par le col du ballon', 'Le sens n’a aucune importance'],
+          answer: 1,
+          note: 'Le refroidissement à contre-courant (entrée en bas, sortie en haut) maintient le manchon plein et optimise la condensation.'
+        }
+      },
+      {
+        id: 'q2',
+        topic: 'hydro',
+        en: {
+          q: 'Why is hydrodistillation well suited for extracting essential oils from plants?',
+          options: ['It decomposes oils at 300 °C', 'Steam lowers the effective distillation temperature of volatile compounds', 'It replaces decantation with filtration', 'It requires no cooling system'],
+          answer: 1,
+          note: 'Co-distillation with water vapor extracts volatile compounds below their normal boiling points, limiting thermal degradation.'
+        },
+        fr: {
+          q: 'Pourquoi l’hydrodistillation est-elle adaptée à l’extraction des huiles essentielles ?',
+          options: ['Elle décompose les huiles à 300 °C', 'La vapeur abaisse la température effective de distillation des composés volatils', 'Elle remplace la décantation par la filtration', 'Elle ne nécessite aucun refroidissement'],
+          answer: 1,
+          note: 'L’entraînement à la vapeur permet d’extraire les composés volatils à plus basse température en limitant leur dégradation.'
+        }
+      },
+      {
+        id: 'q3',
+        topic: 'ccm',
+        en: {
+          q: 'What is the formula for the retention factor (R_f) in CCM (TLC)?',
+          options: ['R_f = D / d', 'R_f = d / D', 'R_f = d × D', 'R_f = 1 - (d / D)'],
+          answer: 1,
+          note: 'R_f = d / D, where d is the migration distance of the spot and D is the solvent front distance from the baseline.'
+        },
+        fr: {
+          q: 'Quelle est la formule du rapport frontal (R_f) en CCM ?',
+          options: ['R_f = D / d', 'R_f = d / D', 'R_f = d × D', 'R_f = 1 - (d / D)'],
+          answer: 1,
+          note: 'R_f = d / D, où d est la distance parcourue par la tache et D celle du front de solvant depuis la ligne de dépôt.'
+        }
+      },
+      {
+        id: 'q4',
+        topic: 'ccm',
+        en: {
+          q: 'If a spot moves 3.0 cm and the solvent front reaches 6.0 cm, what is R_f?',
+          options: ['2.00', '0.50', '0.30', '1.50'],
+          answer: 1,
+          note: 'R_f = 3.0 / 6.0 = 0.50.'
+        },
+        fr: {
+          q: 'Si une tache migre de 3,0 cm et que le front d’éluant atteint 6,0 cm, que vaut R_f ?',
+          options: ['2,00', '0,50', '0,30', '1,50'],
+          answer: 1,
+          note: 'R_f = 3,0 / 6,0 = 0,50.'
+        }
+      },
+      {
+        id: 'q5',
+        topic: 'ccm',
+        en: {
+          q: 'On a polar silica gel CCM plate, which compound generally has the lowest R_f?',
+          options: ['The most polar compound', 'The least polar compound', 'The lightest gas', 'A compound insoluble in the eluent'],
+          answer: 0,
+          note: 'Stronger adsorption onto polar silica gel slows migration, resulting in a smaller R_f.'
+        },
+        fr: {
+          q: 'Sur une plaque de CCM à gel de silice polaire, quel composé a généralement le R_f le plus faible ?',
+          options: ['Le composé le plus polaire', 'Le composé le moins polaire', 'Le gaz le plus léger', 'Un composé insoluble dans l’éluant'],
+          answer: 0,
+          note: 'Une adsorption plus forte sur la silice polaire ralentit la migration et diminue R_f.'
+        }
+      },
+      {
+        id: 'q6',
+        topic: 'ccm',
+        en: {
+          q: 'Why must the baseline (deposit line) be above the eluent level in the CCM tank?',
+          options: ['To speed up evaporation', 'So spots do not dissolve directly into the eluent bath', 'To increase R_f above 1', 'To stain the silica'],
+          answer: 1,
+          note: 'If the baseline is submerged, analytes wash directly into the eluent instead of migrating by capillary action.'
+        },
+        fr: {
+          q: 'Pourquoi la ligne de dépôt doit-elle se situer au-dessus du niveau de l’éluant dans la cuve ?',
+          options: ['Pour accélérer l’évaporation', 'Pour éviter que les dépôts ne se dissolvent directement dans l’éluant', 'Pour obtenir R_f > 1', 'Pour colorer la silice'],
+          answer: 1,
+          note: 'Si la ligne est immergée, les solutés se diluent directement dans le bain au lieu de migrer par capillarité.'
+        }
+      },
+      {
+        id: 'q7',
+        topic: 'hydro',
+        en: {
+          q: 'How are the essential oil and aqueous phases separated after hydrodistillation?',
+          options: ['Decantation (separating funnel)', 'Centrifugation only', 'Sublimation', 'Paper chromatography'],
+          answer: 0,
+          note: 'Decantation separates immiscible phases based on density differences.'
+        },
+        fr: {
+          q: 'Comment sépare-t-on la phase organique (huile essentielle) de la phase aqueuse après hydrodistillation ?',
+          options: ['Par décantation (ampoule à décanter)', 'Par centrifugation uniquement', 'Par sublimation', 'Par chromatographie sur papier'],
+          answer: 0,
+          note: 'La décantation sépare deux phases non miscibles grâce à leur différence de densité.'
+        }
+      },
+      {
+        id: 'q8',
+        topic: 'ccm',
+        en: {
+          q: 'Which visualization method is commonly used for UV-active spots on CCM plates?',
+          options: ['UV lamp (254 nm / 365 nm)', 'Bunsen burner flame', 'pH meter', 'Conductimeter'],
+          answer: 0,
+          note: 'A UV lamp reveals conjugated/aromatic compounds on fluorescent indicator plates without destroying the sample.'
+        },
+        fr: {
+          q: 'Quelle méthode de révélation est couramment utilisée pour les taches actives aux UV en CCM ?',
+          options: ['Lampe UV (254 nm / 365 nm)', 'Flamme de bec Bunsen', 'pH-mètre', 'Conductimètre'],
+          answer: 0,
+          note: 'La lampe UV permet de repérer les composés conjugués/aromatiques de manière non destructive.'
+        }
+      }
+    ];
+
+    // =========================================================================
+    // 3. STATE & PERSISTENCE (localStorage)
+    // =========================================================================
+    const STORAGE_KEY = 'chimie_labo_state_v1';
+    const defaultState = {
+      lang: 'en',
+      studentName: 'Hadi',
+      avatarId: 'hadi-peace',
+      activeTab: 'quiz',
+      filter: 'all',
+      answers: {} // questionId -> selectedIndex
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { ...defaultState };
+        return { ...defaultState, ...JSON.parse(raw) };
+      } catch (err) {
+        return { ...defaultState };
+      }
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        showBanner('Unable to save progress to localStorage.', 'warn');
+      }
+    }
+
+    function showBanner(msg, type = 'info') {
+      const banner = document.getElementById('status-banner');
+      const text = document.getElementById('status-banner-text');
+      text.textContent = msg;
+      banner.className = 'rounded-2xl px-4 py-3 text-sm font-medium border flex items-center justify-between gap-3 ' + (
+        type === 'warn'
+          ? 'bg-amber-50 text-amber-900 border-amber-200 dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-800'
+          : 'bg-blue-50 text-blue-900 border-blue-200 dark:bg-blue-950/60 dark:text-blue-200 dark:border-blue-800'
+      );
+      banner.classList.remove('hidden');
+    }
+
+    // =========================================================================
+    // 4. RENDER FUNCTIONS
+    // =========================================================================
+    function getAvatar() {
+      return AVATARS.find(a => a.id === state.avatarId) || AVATARS[0];
+    }
+
+    function renderAvatars() {
+      const avatar = getAvatar();
+      document.getElementById('header-avatar-slot').innerHTML = avatar.svg;
+      document.getElementById('profile-preview-slot').innerHTML = avatar.svg;
+      document.getElementById('active-avatar-caption').textContent = state.lang === 'fr' ? avatar.labelFr : avatar.labelEn;
+
+      const buildCards = (containerId, closeModalOnSelect = false) => {
+        const grid = document.getElementById(containerId);
+        grid.innerHTML = AVATARS.map(item => {
+          const selected = item.id === state.avatarId;
+          const label = state.lang === 'fr' ? item.labelFr : item.labelEn;
+          return `
+            <button
+              type="button"
+              data-avatar-id="${item.id}"
+              class="avatar-choice group rounded-2xl p-2 border text-left transition ${
+                selected
+                  ? 'border-blue-600 bg-blue-50/70 dark:bg-blue-950/50 ring-2 ring-blue-500'
+                  : 'border-slate-200 dark:border-slate-800 hover:border-blue-400'
+              }"
+            >
+              <div class="aspect-square rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 mb-2">
+                ${item.svg}
+              </div>
+              <div class="text-xs font-semibold truncate">${label}</div>
+            </button>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('.avatar-choice').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.avatarId = btn.dataset.avatarId;
+            saveState();
+            renderAvatars();
+            if (closeModalOnSelect) {
+              document.getElementById('avatar-modal').classList.add('hidden');
+            }
+            showBanner(state.lang === 'fr' ? 'Avatar mis à jour.' : 'Avatar updated.');
+          });
+        });
+      };
+
+      buildCards('avatar-picker-grid', false);
+      buildCards('modal-avatar-grid', true);
+    }
+
+    function renderTabs() {
+      const tabs = ['quiz', 'notes', 'avatar'];
+      tabs.forEach(t => {
+        const btn = document.getElementById(`tab-${t}-btn`);
+        const panel = document.getElementById(`panel-${t}`);
+        const isActive = state.activeTab === t;
+        btn.className = isActive
+          ? 'tab-active shrink-0 px-4 py-2 rounded-xl text-sm font-semibold transition'
+          : 'shrink-0 px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition';
+        panel.classList.toggle('hidden', !isActive);
+      });
+    }
+
+    function renderQuiz() {
+      const filtered = QUESTIONS.filter(q => state.filter === 'all' || q.topic === state.filter);
+      const correctCount = QUESTIONS.reduce((acc, q) => acc + (state.answers[q.id] === q.answer ? 1 : 0), 0);
+      const answeredCount = Object.keys(state.answers).length;
+
+      document.getElementById('quiz-score-value').textContent = String(correctCount);
+      document.getElementById('quiz-total-value').textContent = `/ ${QUESTIONS.length}`;
+      document.getElementById('progress-summary-label').textContent =
+        state.lang === 'fr'
+          ? `${correctCount} / ${QUESTIONS.length} maîtrisées`
+          : `${correctCount} / ${QUESTIONS.length} mastered`;
+
+      const pct = Math.round((answeredCount / QUESTIONS.length) * 100);
+      document.getElementById('quiz-progress-bar').style.width = `${pct}%`;
+
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        const active = btn.dataset.filter === state.filter;
+        btn.className = active
+          ? 'filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-900 text-white dark:bg-blue-600'
+          : 'filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300';
+      });
+
+      const list = document.getElementById('quiz-list');
+      list.innerHTML = filtered.map((q, idx) => {
+        const loc = q[state.lang] || q.en;
+        const chosen = state.answers[q.id];
+        const hasAnswered = chosen !== undefined;
+        const isCorrect = chosen === loc.answer;
+
+        return `
+          <article class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-sm space-y-4">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-full ${
+                q.topic === 'hydro'
+                  ? 'bg-cyan-100 text-cyan-800 dark:bg-cyan-950 dark:text-cyan-300'
+                  : 'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300'
+              }">
+                ${q.topic === 'hydro' ? 'Hydrodistillation' : 'CCM / TLC'}
+              </span>
+              <span class="text-xs font-semibold text-slate-400">#${idx + 1}</span>
+            </div>
+
+            <h3 class="text-base sm:text-lg font-bold leading-snug">${loc.q}</h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${loc.options.map((opt, optIdx) => {
+                let style = 'border-slate-200 dark:border-slate-800 hover:border-blue-400 bg-slate-50/60 dark:bg-slate-950/50';
+                if (hasAnswered) {
+                  if (optIdx === loc.answer) {
+                    style = 'border-emerald-500 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-200';
+                  } else if (optIdx === chosen) {
+                    style = 'border-rose-500 bg-rose-50 text-rose-900 dark:bg-rose-950/60 dark:text-rose-200';
+                  }
+                }
+                return `
+                  <button
+                    type="button"
+                    data-qid="${q.id}"
+                    data-opt="${optIdx}"
+                    class="quiz-option-btn text-left px-4 py-3 rounded-2xl border text-sm font-medium transition ${style}"
+                  >
+                    ${opt}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            ${hasAnswered ? `
+              <div class="rounded-2xl px-4 py-3 text-xs sm:text-sm border ${
+                isCorrect
+                  ? 'bg-emerald-50/80 border-emerald-200 text-emerald-900 dark:bg-emerald-950/40 dark:border-emerald-800 dark:text-emerald-200'
+                  : 'bg-amber-50/80 border-amber-200 text-amber-900 dark:bg-amber-950/40 dark:border-amber-800 dark:text-amber-200'
+              }">
+                <strong class="font-bold">${isCorrect ? (state.lang === 'fr' ? 'Correct ! ' : 'Correct! ') : (state.lang === 'fr' ? 'Note de révision : ' : 'Review note: ')}</strong>
+                ${loc.note}
+              </div>
+            ` : ''}
+          </article>
+        `;
+      }).join('');
+
+      list.querySelectorAll('.quiz-option-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qid = btn.dataset.qid;
+          const optIdx = Number(btn.dataset.opt);
+          state.answers[qid] = optIdx;
+          saveState();
+          renderQuiz();
+        });
+      });
+    }
+
+    function updateRfCalculator() {
+      const d = parseFloat(document.getElementById('rf-d-input').value);
+      const bigD = parseFloat(document.getElementById('rf-bigd-input').value);
+      const resultEl = document.getElementById('rf-result-value');
+      const noteEl = document.getElementById('rf-polarity-note');
+
+      if (!Number.isFinite(d) || !Number.isFinite(bigD) || bigD <= 0 || d < 0) {
+        resultEl.textContent = '—';
+        noteEl.textContent = 'Enter valid distances (D > 0).';
+        return;
+      }
+
+      const rf = d / bigD;
+      resultEl.textContent = rf.toFixed(2);
+      if (rf > 1) {
+        noteEl.textContent = 'Warning: R_f cannot exceed 1.00 (check d ≤ D).';
+      } else if (rf < 0.3) {
+        noteEl.textContent = 'Low R_f: strong retention / higher polarity on silica.';
+      } else if (rf > 0.75) {
+        noteEl.textContent = 'High R_f: weak retention / lower polarity on silica.';
+      } else {
+        noteEl.textContent = 'Balanced migration on polar silica gel.';
+      }
+    }
+
+    function applyLanguageUi() {
+      document.getElementById('lang-en-btn').className =
+        state.lang === 'en'
+          ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300';
+      document.getElementById('lang-fr-btn').className =
+        state.lang === 'fr'
+          ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white'
+          : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300';
+
+      document.getElementById('student-name-label').textContent = state.studentName || 'Hadi';
+      document.getElementById('student-name-input').value = state.studentName || 'Hadi';
+    }
+
+    // =========================================================================
+    // 5. EVENT LISTENERS & INIT
+    // =========================================================================
+    document.getElementById('lang-en-btn').addEventListener('click', () => {
+      state.lang = 'en';
+      saveState();
+      applyLanguageUi();
+      renderAvatars();
+      renderQuiz();
+    });
+
+    document.getElementById('lang-fr-btn').addEventListener('click', () => {
+      state.lang = 'fr';
+      saveState();
+      applyLanguageUi();
+      renderAvatars();
+      renderQuiz();
+    });
+
+    document.getElementById('tab-quiz-btn').addEventListener('click', () => {
+      state.activeTab = 'quiz';
+      saveState();
+      renderTabs();
+    });
+
+    document.getElementById('tab-notes-btn').addEventListener('click', () => {
+      state.activeTab = 'notes';
+      saveState();
+      renderTabs();
+    });
+
+    document.getElementById('tab-avatar-btn').addEventListener('click', () => {
+      state.activeTab = 'avatar';
+      saveState();
+      renderTabs();
+    });
+
+    document.getElementById('open-avatar-modal-btn').addEventListener('click', () => {
+      document.getElementById('avatar-modal').classList.remove('hidden');
+    });
+
+    document.getElementById('close-avatar-modal-btn').addEventListener('click', () => {
+      document.getElementById('avatar-modal').classList.add('hidden');
+    });
+
+    document.getElementById('student-name-input').addEventListener('input', (e) => {
+      state.studentName = e.target.value.trim() || 'Hadi';
+      saveState();
+      document.getElementById('student-name-label').textContent = state.studentName;
+    });
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.filter = btn.dataset.filter;
+        saveState();
+        renderQuiz();
+      });
+    });
+
+    document.getElementById('reset-progress-btn').addEventListener('click', () => {
+      state.answers = {};
+      saveState();
+      renderQuiz();
+      showBanner(state.lang === 'fr' ? 'Progression réinitialisée.' : 'Quiz progress reset.');
+    });
+
+    document.getElementById('status-banner-close').addEventListener('click', () => {
+      document.getElementById('status-banner').classList.add('hidden');
+    });
+
+    document.getElementById('rf-d-input').addEventListener('input', updateRfCalculator);
+    document.getElementById('rf-bigd-input').addEventListener('input', updateRfCalculator);
+
+    // Initial render
+    applyLanguageUi();
+    renderAvatars();
+    renderTabs();
+    renderQuiz();
+    updateRfCalculator();
+  </script>
+</body>
+</html>
